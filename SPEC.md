@@ -400,6 +400,11 @@ Presets sit **outside the core**. The UI and the CLI turn a preset name into num
 
 **App preferences in the presets file:** `app` is an optional object with one object per app (`mac`, `web`, …) for that app's own preferences (display units, warning thresholds and the like). An app reads only its own key, validates it like any input (§13: unknown or invalid values are ignored, not trusted), and keeps the other apps' keys unchanged when it writes the file. Merging a file replaces each app's object that the file has and keeps the store's others; replacing takes the file's `app` as it is. Implementations other than that app ignore it. This lets one file carry everything an app calls its settings: export, import and sync of settings use the presets file.
 
+**Shared interface conventions (guidance, not API):** the apps are free in their UI (§1), but keep these so they behave alike:
+
+- *Bleed and gaps switches.* Bleed and the gaps each have an on/off switch; off hides the amount fields (and, for bleed, its options such as *Size includes bleed* and *Keep proportions*). Turning a switch off writes `0` to the project (`grid.bleed`, or `spacing.gapX` and `spacing.gapY`), so the files and every operation stay as they are. The app remembers the last amounts above 0 in its own preferences (not in the project) and writes them back when the switch is turned on again; with none remembered it uses 3 mm for bleed and §10's 4 × 4 mm for gaps. A project whose bleed (or both gaps) is `0` shows that switch off.
+- *Settings panels.* Where settings sit in panels opened from a bar (tabs, popovers), clicking the button of the panel that is already open leaves it open (Escape, a click outside or another button closes or switches it). An app with such panels offers a preference for whether they open on hover or only on click.
+
 ## 12. Conformance
 
 The [`fixtures/`](fixtures/) folder holds one folder per case:
