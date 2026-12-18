@@ -33,6 +33,7 @@ This repo is the **source of truth** for Repeat & Crop (Mac app + CLI in `tombig
 - Bar conventions (19 Dec 2026, §11 guidance, no API change): bar items show icon + value (name in the tooltip); presets and the selected artwork get their own capsules; movable panels (drag by the header, long-hover grip menu: four corners / Return to Bar, Reset Panel Positions); Find a setting (⌘K).
 
 - Partial layout presets (19 Dec 2026): optional `parts` on a layout (`sheet`, `size`, `bleed`, `spacing`, `marks`; table in §11 item 1), the `layout` still holds all five fields; apply replaces only the parts' fields and keeps `manual` for marks only; matching rule (item 9) for apps; CLI `presets add layout … --parts`; four `apply` cases with `parts` in `fixtures/layout-presets.json`.
+- Shape entries (19 Dec 2026, §11 guidance, no API change): the fixed-size picker lists one entry per size the artwork's shape gives (same size to 0.05 mm shared), with that size; one entry = *Artwork's shape*, more = *Shape of NAME + N more*; apps with page groups may add *Each artwork in its own shape*.
 
 ## Next
 
