@@ -31,6 +31,8 @@ This repo is the **source of truth** for Repeat & Crop (Mac app + CLI in `tombig
 - Auto turn (7 Dec 2026): `autoTurn` on grid, override and page group grid (absent = true): artwork with turn 0 whose shape (pixel/page size, 0.1%) differs from its unrotated artwork box's (0.001 mm), one landscape and the other portrait, gets effective turn 90 (§6 *Effective turn*), used for dpi, natural size, drawing and pdf-small; layout unchanged; items carry `autoTurned: true`; CLI `--no-auto-turn`; fixture 016; 003 and 014 set `autoTurn: false` to keep testing what they did.
 - Interface conventions (18 Dec 2026, §11 guidance, no API change): bleed and gaps on/off switches (off writes 0, last amounts kept in app preferences); clicking the open panel's button keeps it open; apps with bar panels offer open on hover / on click.
 
+- Partial layout presets (19 Dec 2026): optional `parts` on a layout (`sheet`, `size`, `bleed`, `spacing`, `marks`; table in §11 item 1), the `layout` still holds all five fields; apply replaces only the parts' fields and keeps `manual` for marks only; matching rule (item 9) for apps; CLI `presets add layout … --parts`; four `apply` cases with `parts` in `fixtures/layout-presets.json`.
+
 ## Next
 
 1. More fixtures: fitN / fitNMax, bleed `around`, fit-mode overrides, `item` marks clipped by neighbors and the sheet edge, `manual`, landscape.

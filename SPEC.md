@@ -336,7 +336,7 @@ repeatcrop presets delete sheet|artwork NAME
 repeatcrop presets hide|show sheet|artwork NAME
 repeatcrop presets favorite|unfavorite sheet|artwork NAME
 repeatcrop presets list layouts
-repeatcrop presets add layout "Business cards" [layout options | --project FILE]
+repeatcrop presets add layout "Business cards" [layout options | --project FILE] [--parts LIST]
 repeatcrop presets delete layout NAME
 repeatcrop presets default layout NAME
 repeatcrop presets export [FILE]
@@ -357,7 +357,7 @@ repeatcrop presets import FILE [--replace]
 - `--bleed` sets `grid.bleed`, and `grid.bleedModel = around` with `--bleed-around`, else `inside`. `--bleed-proportional` sets `grid.bleedProportional = true` (otherwise it stays as the project has it, `false` by default).
 - `--format` picks the output (§9.1; default `pdf`). `--dpi` sets its resolution (72–1200, default 300); it is ignored for `pdf`.
 
-**Layouts:** `--layout NAME` applies that layout preset (§11) to the starting project (the defaults below, or the `--project` file) before the other options, so options still change single values. Without `--layout` the CLI never uses the default layout: the same command gives the same output on any machine.
+**Layouts:** `--layout NAME` applies that layout preset (§11) to the starting project (the defaults below, or the `--project` file) before the other options, so options still change single values. A partial layout changes only its parts. `presets add layout … --parts LIST` saves a partial layout: a comma list of `sheet`, `size`, `bleed`, `spacing` and `marks` (§11); an unknown or repeated part is an error. `presets list layouts` shows each layout's parts after its name when it has `parts`. Without `--layout` the CLI never uses the default layout: the same command gives the same output on any machine.
 
 **Defaults:** without `--project`, the project starts from these values, then the options apply: A4 portrait, margin 10, gaps 4 × 4, centered; grid `fixed` 85 × 55, `perSheet` 8, bleed 0 `inside`, rotate on, auto turn on; copies `auto`; outer marks on, `item` style, offset 2, length 5; inner marks off, size 6; weight 0.25 pt, `#000000`, no outline; no background; every artwork `cover`, turn 0, with no override and no own copies; `manual` null. With `--project`, the file's values are the start.
 
@@ -390,19 +390,32 @@ Presets sit **outside the core**. The UI and the CLI turn a preset name into num
 **Layout presets** (normative):
 
 1. A layout preset is a name and a `layout`: the project fields `sheet`, `spacing`, `grid`, `copies` and `marks`, each exactly as in §4 (with every rule and limit of §4 and §13). It holds no artwork, overrides, page groups or `manual`.
+   A layout preset may be **partial**: its optional `parts` lists the parts of the layout it holds, each at most once, in any order. Without `parts` it holds all five. The `layout` always has all five fields (so a part can be added back later from the values saved with it); only the listed parts are applied. The parts and the project fields each one covers:
+
+   | Part | Project fields |
+   | --- | --- |
+   | `sheet` | `sheet.size`, `sheet.orientation` |
+   | `size` | `grid.sizing`, `grid.w`, `grid.h`, `grid.preset`, `grid.perSheet`, `grid.rotate`, `grid.autoTurn`, and `copies` |
+   | `bleed` | `grid.bleed`, `grid.bleedModel`, `grid.bleedProportional` |
+   | `spacing` | `spacing` (`gapX`, `gapY`, `center`), `sheet.margin`, `sheet.background` |
+   | `marks` | `marks` |
+
+   Every field of the five belongs to exactly one part. A field the layout leaves out (an optional one, such as `grid.autoTurn`) is left out of the result too when its part is applied.
 2. Built-in layouts are in `presets/builtin.json` (`layouts`). `Standard` holds the values of §10 *Defaults*. User layouts are in the presets file's `layouts`, at most 200. Lookup is case-insensitive and a user layout with a built-in's name wins, as for sizes. Built-in layouts can't be deleted or hidden.
 3. `defaultLayout` names the layout new projects start from. When it is absent or names no layout, new projects start from `Standard`. Deleting the default layout removes `defaultLayout`.
-4. **Save** (`presets.saveLayout(name, project)`): copies the five fields from the project (with page groups, from the project's own `grid` and `copies`; an app editing one page group may pass that group's grid and copies instead). It replaces a user layout of the same name.
-5. **Apply** (`presets.applyLayout(project, layout)`): returns the project with `sheet`, `spacing`, `marks`, `grid` and `copies` replaced by the layout's, and `manual` set to `null` (placed items no longer fit). Artwork, artwork overrides and own copies, and page groups are kept. With page groups the project's own `grid` and `copies` are not used by `layout` (§4), so an app should tell the user that only the sheet, spacing and marks changed.
-6. **New project** (`presets.newProject()`): the default layout applied to an empty project (§10 *Defaults* for everything a layout doesn't hold).
+4. **Save** (`presets.saveLayout(name, project, parts?)`): copies the five fields from the project (with page groups, from the project's own `grid` and `copies`; an app editing one page group may pass that group's grid and copies instead), and `parts` when given; `parts` naming all five is stored as no `parts`. It replaces a user layout of the same name.
+5. **Apply** (`presets.applyLayout(project, layout)`): returns the project with the fields of the layout's parts (item 1) replaced by the layout's, and every other field kept. `manual` is set to `null` (placed items no longer fit) unless the only part is `marks`. Artwork, artwork overrides and own copies, and page groups are kept. With page groups the project's own `grid` and `copies` are not used by `layout` (§4), so an app should tell the user that the `size` and `bleed` parts didn't change the pages.
+6. **New project** (`presets.newProject()`): the default layout applied to an empty project with §10 *Defaults* (so a partial default layout changes only its parts of the defaults).
 7. Export, import and merging treat layouts like sizes: merging replaces a user layout of the same name (case-insensitive) in its place, with the file's name, and adds the others at the end in the file's order; the file's `defaultLayout` is taken only when the store has none, or with `--replace`.
 8. **First use:** when the store has no `layouts` entry and no `defaultLayout`, an app MAY save a layout named `Default` with its own starting values (for example the sheet size for the user's region, or the values of the settings it had before layouts) and make it the default. The CLI never does this.
+9. **Matching** (for apps): a project *matches* a layout when every field of the layout's parts is equal in both, lengths within 0.001 mm, `preset` labels ignored, an absent `grid.autoTurn` equal to `true` and an absent `grid.bleedProportional` equal to `false`. An app may mark the layouts the project matches, and the ones applied to it that no longer match.
 
 **App preferences in the presets file:** `app` is an optional object with one object per app (`mac`, `web`, …) for that app's own preferences (display units, warning thresholds and the like). An app reads only its own key, validates it like any input (§13: unknown or invalid values are ignored, not trusted), and keeps the other apps' keys unchanged when it writes the file. Merging a file replaces each app's object that the file has and keeps the store's others; replacing takes the file's `app` as it is. Implementations other than that app ignore it. This lets one file carry everything an app calls its settings: export, import and sync of settings use the presets file.
 
 **Shared interface conventions (guidance, not API):** the apps are free in their UI (§1), but keep these so they behave alike:
 
 - *Bleed and gaps switches.* Bleed and the gaps each have an on/off switch; off hides the amount fields (and, for bleed, its options such as *Size includes bleed* and *Keep proportions*). Turning a switch off writes `0` to the project (`grid.bleed`, or `spacing.gapX` and `spacing.gapY`), so the files and every operation stay as they are. The app remembers the last amounts above 0 in its own preferences (not in the project) and writes them back when the switch is turned on again; with none remembered it uses 3 mm for bleed and §10's 4 × 4 mm for gaps. A project whose bleed (or both gaps) is `0` shows that switch off.
+- *Presets.* Lists of layouts show which parts each holds, and applying one is one undo step that says which parts changed. Saving asks which parts to keep, showing each part's current value.
 - *Settings panels.* Where settings sit in panels opened from a bar (tabs, popovers), clicking the button of the panel that is already open leaves it open (Escape, a click outside or another button closes or switches it). An app with such panels offers a preference for whether they open on hover or only on click.
 
 ## 12. Conformance

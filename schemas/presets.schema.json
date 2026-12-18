@@ -170,6 +170,22 @@
             "minLength": 1,
             "maxLength": 80
           },
+          "parts": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 5,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "sheet",
+                "size",
+                "bleed",
+                "spacing",
+                "marks"
+              ]
+            },
+            "description": "The parts of the layout this preset holds (§11 item 1). Absent: all five."
+          },
           "layout": {
             "type": "object",
             "additionalProperties": false,
